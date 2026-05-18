@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mood and Sarcasm Reader</title>
+  <style>
+    :root {
+      --bg: #f4efe7;
+      --panel: rgba(255, 252, 247, 0.88);
+      --panel-strong: #fffaf3;
+      --text: #2a241f;
+      --muted: #6d6256;
+      --line: rgba(114, 93, 73, 0.14);
+      --accent: #e07a5f;
+      --accent-soft: #f2cc8f;
+      --accent-deep: #81b29a;
+      --positive: #1f9d55;
+      --negative: #d64545;
+      --neutral: #7c6f64;
+      --yes: #b56576;
+      --no: #457b9d;
+      --shadow: 0 24px 70px rgba(70, 49, 34, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(224, 122, 95, 0.18), transparent 34%),
+        radial-gradient(circle at top right, rgba(129, 178, 154, 0.18), transparent 32%),
+        linear-gradient(180deg, #f8f4ee 0%, #efe7db 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 760px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 30px 30px 18px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.4), rgba(255,255,255,0.05)),
+        linear-gradient(120deg, rgba(224, 122, 95, 0.12), rgba(242, 204, 143, 0.08));
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(114, 93, 73, 0.1);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .sub {
+      margin: 0;
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .content {
+      padding: 24px 30px 30px;
+    }
+
+    .prompt-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel-strong);
+      color: var(--text);
+      padding: 18px;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.55;
+      outline: none;
+      transition: border-color .16s, box-shadow .16s, transform .16s;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+
+    textarea:focus {
+      border-color: rgba(224, 122, 95, 0.5);
+      box-shadow: 0 0 0 4px rgba(224, 122, 95, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      color: #2f221b;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .18s, opacity .18s;
+      box-shadow: 0 12px 24px rgba(224, 122, 95, 0.18);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(224, 122, 95, 0.24);
+    }
+
+    button:disabled {
+      opacity: 0.68;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .examples {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .16s, transform .16s;
+    }
+
+    .chip:hover {
+      background: rgba(242, 204, 143, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .error {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(214, 69, 69, 0.08);
+      color: var(--negative);
+      font-size: 14px;
+      border: 1px solid rgba(214, 69, 69, 0.14);
+    }
+
+    .error.show { display: block; }
+
+    .results {
+      display: none;
+      margin-top: 22px;
+      gap: 14px;
+    }
+
+    .results.show { display: grid; }
+
+    .summary {
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(129, 178, 154, 0.12), rgba(255,255,255,0.55));
+      border: 1px solid var(--line);
+    }
+
+    .summary-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .summary-text {
+      margin-top: 10px;
+      font-size: 18px;
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.54);
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .pos { background: rgba(31, 157, 85, 0.12); color: var(--positive); }
+    .neg { background: rgba(214, 69, 69, 0.12); color: var(--negative); }
+    .neutral { background: rgba(124, 111, 100, 0.12); color: var(--neutral); }
+    .yes { background: rgba(181, 101, 118, 0.12); color: var(--yes); }
+    .no { background: rgba(69, 123, 157, 0.12); color: var(--no); }
+
+    .hint {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .hero, .content { padding-left: 20px; padding-right: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Text vibe reader</div>
+      <h1>Sarcasm and Sentiment Analysis</h1>
+      <p class="sub">
+        Drop in a tweet, chat message, or review. We will tell you whether it feels positive or negative,
+        and whether it sounds straightforward or sarcastic.
+      </p>
+    </section>
+
+    <section class="content">
+      <label class="prompt-label" for="text">What do you want to analyze?</label>
+      <textarea id="text" placeholder="Try something like: Wow, another meeting that could have been an email."></textarea>
+
+      <div class="toolbar">
+        <div class="helper">Tip: `Ctrl + Enter` also runs the analysis.</div>
+        <button id="btn">Read this text</button>
+      </div>
+
+      <div class="examples">
+        <button class="chip" data-example="I really enjoyed using this app. Everything feels smooth and intuitive.">Warm review</button>
+        <button class="chip" data-example="Wow, another meeting that could have been an email. Perfect.">Sarcastic line</button>
+      </div>
+
+      <div class="error" id="error"></div>
+
+      <section class="results" id="results">
+        <div class="summary">
+          <div class="summary-label">Human-style read</div>
+          <div class="summary-text" id="summaryText">-</div>
+        </div>
+
+        <div class="grid">
+          <div class="stat">
+            <span class="label">Sentiment</span>
+            <span id="sentiment" class="pill">-</span>
+          </div>
+          <div class="stat">
+            <span class="label">Sarcasm</span>
+            <span id="sarcasm" class="pill">-</span>
+          </div>
+        </div>
+
+        <div class="hint" id="hintText">
+          The model gives a quick emotional read of the sentence, not a perfect understanding of full context.
+        </div>
+      </section>
+
+      <footer>Powered by HuggingFace Transformers and Flask</footer>
+    </section>
+  </main>
+
+  <script>
+    const API_URL =
+      location.protocol === "file:" || !location.origin.startsWith("http")
+        ? "http://localhost:5000/predict"
+        : location.origin + "/predict";
+
+    const btn = document.getElementById("btn");
+    const txt = document.getElementById("text");
+    const results = document.getElementById("results");
+    const errorEl = document.getElementById("error");
+    const sentEl = document.getElementById("sentiment");
+    const sarcEl = document.getElementById("sarcasm");
+    const summaryText = document.getElementById("summaryText");
+    const hintText = document.getElementById("hintText");
+    const chips = document.querySelectorAll(".chip");
+
+    function pillClassForSentiment(value) {
+      const label = (value || "").toLowerCase();
+      if (label.startsWith("pos")) return "pill pos";
+      if (label.startsWith("neg")) return "pill neg";
+      return "pill neutral";
+    }
+
+    function humanize(sentiment, sarcasm) {
+      if (sentiment === "Positive" && sarcasm === "No") {
+        return "This feels genuinely positive and fairly straightforward.";
+      }
+      if (sentiment === "Positive" && sarcasm === "Yes") {
+        return "The words sound positive, but the tone likely carries sarcasm underneath.";
+      }
+      if (sentiment === "Negative" && sarcasm === "Yes") {
+        return "This reads like frustration or criticism with a sarcastic edge.";
+      }
+      if (sentiment === "Negative" && sarcasm === "No") {
+        return "This feels direct, serious, and more negative than playful.";
+      }
+      return "This one has a mixed tone, so context may matter a lot.";
+    }
+
+    function detailHint(sentiment, sarcasm) {
+      if (sarcasm === "Yes") {
+        return "Sarcasm is often context-heavy, so emojis, timing, and prior messages can still change the meaning.";
+      }
+      if (sentiment === "Positive") {
+        return "This likely reads as encouraging, approving, or genuinely appreciative.";
+      }
+      if (sentiment === "Negative") {
+        return "This likely reads as criticism, disappointment, or frustration.";
+      }
+      return "If the sentence is short or dry, the model may need more context for a cleaner read.";
+    }
+
+    async function analyze() {
+      const text = txt.value.trim();
+      errorEl.classList.remove("show");
+      results.classList.remove("show");
+
+      if (!text) {
+        errorEl.textContent = "Write a sentence first, then I can read the tone for you.";
+        errorEl.classList.add("show");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Reading the tone...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+
+        if (!res.ok) {
+          throw new Error("API error: " + res.status);
+        }
+
+        const data = await res.json();
+        sentEl.textContent = data.sentiment;
+        sentEl.className = pillClassForSentiment(data.sentiment);
+
+        sarcEl.textContent = data.sarcasm;
+        sarcEl.className = "pill " + (data.sarcasm === "Yes" ? "yes" : "no");
+
+        summaryText.textContent = humanize(data.sentiment, data.sarcasm);
+        hintText.textContent = detailHint(data.sentiment, data.sarcasm);
+
+        results.classList.add("show");
+      } catch (error) {
+        errorEl.textContent = "I could not reach the Flask API. Make sure the server is running on port 5000.";
+        errorEl.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Read this text";
+      }
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        txt.value = chip.dataset.example || "";
+        txt.focus();
+      });
+    });
+
+    btn.addEventListener("click", analyze);
+    txt.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        analyze();
+      }
+    });
+  </script>
+</body>
+</html>
