@@ -1,4 +1,6 @@
 # Sarcasm & Sentiment Analysis for Social Media Posts
+> This project applies core NLP text-classification concepts from NVIDIA Deep Learning Institute's certification, 
+> [Introduction to Transformer-Based Natural Language Processing](https://learn.nvidia.com/certificates?id=9-qyl8gET_uEn1UVZnSVhw).
 
 A complete end-to-end mini ML project:
 
